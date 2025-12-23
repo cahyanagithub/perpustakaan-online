@@ -1,0 +1,23 @@
+# requirements.txt
+
+# Gunakan versi stabil Django (Disarankan 4.2.x atau 5.0.x)
+Django==4.2.16 
+
+# Web Server Gateway Interface (WSGI) server
+gunicorn
+
+# Driver untuk PostgreSQL
+psycopg2-binary
+
+# Ganti 'astgiref==6.0' dengan versi stabil yang kompatibel dengan Django 4.2
+# atau, jika Anda tidak yakin, HAPUS sementara astgiref dan fokus pada Django/Gunicorn/psycopg2-binary dulu.
+
+# Jika astgiref adalah dependensi inti, gunakan versi yang lebih rendah/fleksibel, misalnya:
+# astgiref>=0.4
+
+#asgiref==3.11.0
+#Django==6.0
+#gunicorn==23.0.0
+#psycopg2-binary
+#packaging==25.0
+#sqlparse==0.5.4

@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # 1. Service Database (PostgreSQL)
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: perpustakaan_db
+      POSTGRES_USER: django_user
+      POSTGRES_PASSWORD: secure_password_anda
+    volumes:
+      # Data database akan disimpan di host agar persisten
+      - postgres_data:/var/lib/postgresql/data/
+    restart: unless-stopped
+    
+  # 1. Service Aplikasi Django + Gunicorn (DIPERBARUI)
+  djangoapp:
+    build: .
+    command: gunicorn perpustakaan_online.wsgi:application --bind 0.0.0.0:8000
+    volumes:
+      - .:/usr/src/app
+      - static_volume:/usr/src/app/static  # Volume untuk static files
+      - media_volume:/usr/src/app/media    # Volume untuk media files
+    expose:
+      - 8000 # Kita EXPOSE, tidak lagi menggunakan PORTS. Nginx yang akan di-port.
+    depends_on:
+      - db
+    environment:
+      # ... variabel lingkungan db ...
+      DB_NAME: perpustakaan_db
+      DB_USER: django_user
+      DB_PASSWORD: secure_password_anda
+      DB_HOST: db
+      DB_PORT: 5432
+  
+  # 2. Service Nginx (BARU)
+  nginx:
+    build:
+      context: ./nginx # Build dari folder nginx
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80" # Ekspos port 80 Nginx ke port 80 host Anda
+    volumes:
+      - static_volume:/usr/src/app/static  # Akses static files dari Django
+      - media_volume:/usr/src/app/media    # Akses media files dari Django
+    depends_on:
+      - djangoapp # Pastikan Django berjalan sebelum Nginx
+
+# 3. Definisi Volume (DIPERBARUI)
+volumes:
+  postgres_data:
+  static_volume: # Volume persisten untuk static files
+  media_volume:  # Volume persisten untuk media files
